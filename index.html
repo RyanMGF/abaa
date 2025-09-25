@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navegando no Mundo Digital</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Exo+2:wght@400;700;900&display=swap');
+
+        :root {
+            --cyber-green: #00ff80;
+            --cyber-blue: #00c0ff;
+            --cyber-purple: #8000ff;
+            --cyber-pink: #ff00c1;
+            --cyber-cyan: #00fff9;
+            --cyber-gray: #9ca3af;
+            --bg-black: #000000;
+            --text-white: #ffffff;
+        }
+
+        /* --- Base & Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            font-family: 'Exo 2', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            selection-background-color: var(--cyber-purple);
+            selection-color: var(--text-white);
+        }
+
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        /* --- Background Effects --- */
+        .background-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 192, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(to right, rgba(0, 192, 255, 0.1) 1px, transparent 1px);
+            background-size: 2rem 2rem;
+            mask-image: linear-gradient(to bottom, white 5%, transparent 80%);
+            z-index: 0;
+        }
+
+        .background-flicker {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            animation: flicker 3s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.1; }
+            5%, 20%, 40%, 60%, 80% { opacity: 0.05; }
+            10%, 30%, 50%, 70%, 90% { opacity: 0.15; }
+        }
+
+        /* --- Glitch Effect --- */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-black);
+            overflow: hidden;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--cyber-pink);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--cyber-cyan), 2px 2px var(--cyber-pink);
+            animation: glitch-anim-2 2s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-1 {
+            0% { clip-path: polygon(0 2%, 100% 2%, 100% 98%, 0 98%); }
+            2% { clip-path: polygon(0 78%, 100% 78%, 100% 100%, 0 100%); }
+            5% { clip-path: polygon(0 5%, 100% 5%, 100% 60%, 0 60%); }
+            10% { clip-path: polygon(0 90%, 100% 90%, 100% 100%, 0 100%); }
+            15% { clip-path: polygon(0 60%, 100% 60%, 100% 70%, 0 70%); }
+            100% { clip-path: polygon(0 50%, 100% 50%, 100% 51%, 0 51%); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: polygon(0 62%, 100% 62%, 100% 100%, 0 100%); }
+            3% { clip-path: polygon(0 8%, 100% 8%, 100% 20%, 0 20%); }
+            100% { clip-path: polygon(0 80%, 100% 80%, 100% 81%, 0 81%); }
+        }
+
+        /* --- Layout & Components --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 192, 255, 0.2);
+        }
+        
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .progress-container {
+            display: none;
+        }
+
+        .stats-container {
+             display: none;
+        }
+
+        @media (min-width: 768px) {
+            .progress-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                flex-grow: 1;
+                margin: 0 2rem;
+            }
+            .stats-container {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            max-width: 28rem;
+            background-color: #2d3748;
+            border-radius: 9999px;
+            height: 0.625rem;
+        }
+        .progress-bar-fg {
+            background-color: var(--cyber-green);
+            height: 0.625rem;
+            border-radius: 9999px;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .badge-indicators {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .badge-indicator {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 192, 255, 0.5);
+            background-color: #2d3748;
+            transition: all 0.3s;
+        }
+        .badge-indicator.earned {
+            background-color: var(--cyber-green);
+            border-color: var(--cyber-green);
+        }
+
+        .mobile-nav-toggle {
+            display: block;
+            background: none;
+            border: none;
+            color: var(--cyber-green);
+            cursor: pointer;
+        }
+         @media (min-width: 768px) {
+            .mobile-nav-toggle { display: none; }
+        }
+
+        .mobile-nav {
+            display: none;
+            background-color: rgba(0,0,0,0.9);
+            border-top: 1px solid rgba(0, 192, 255, 0.2);
+            padding: 1rem;
+        }
+        .mobile-nav.open {
+            display: block;
+        }
+        .mobile-nav button {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            text-align: left;
+            font-size: 1.125rem;
+            color: var(--cyber-gray);
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .mobile-nav button.active {
+            color: var(--cyber-green);
+            background-color: rgba(0, 192, 255, 0.1);
+        }
+
+
+        main {
+            padding-top: 6rem;
+            padding-bottom: 3rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .module {
+            display: none;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .module.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 1rem;
+            color: rgba(156, 163, 175, 0.5);
+            font-size: 0.875rem;
+            border-top: 1px solid rgba(0, 192, 255, 0.1);
+        }
+
+        /* --- Reusable Components --- */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            color: var(--text-white);
+            background-color: rgba(128, 0, 255, 0.8);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            transform-origin: center;
+        }
+        .btn:hover {
+            background-color: var(--cyber-purple);
+            transform: scale(1.05);
+        }
+        .btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-black), 0 0 0 4px var(--cyber-blue);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card {
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 192, 255, 0.3);
+            border-radius: 0.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(0, 192, 255, 0.2);
+            width: 100%;
+            max-width: 56rem;
+            margin: 0 auto;
+        }
+        
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0, 192, 255, 0.2);
+        }
+        .card-content {
+            padding: 1.5rem;
+        }
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cyber-green);
+        }
+        .card-description {
+            margin-top: 0.5rem;
+            color: var(--cyber-gray);
+        }
+
+        /* --- Module-specific styles --- */
+        #intro .intro-content {
+            text-align: center;
+            padding: 1rem;
+        }
+        #intro .typing-cursor {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            from, to { color: transparent; }
+            50% { color: var(--cyber-gray); }
+        }
+
+        .dnd-container {
+            display: flex;
+            flex-direction: column;
+        }
+        .dnd-items {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        .dnd-zones {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 1rem;
+        }
+        @media(min-width: 768px) {
+            .dnd-zones { flex-direction: row; }
+        }
+        
+        .concept-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 2px dashed rgba(0, 192, 255, 0.5);
+            border-radius: 0.5rem;
+            cursor: move;
+            transition: all 0.3s;
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+        .concept-item:hover {
+            background-color: rgba(0, 192, 255, 0.2);
+        }
+        .concept-item.dragging {
+             opacity: 0.5;
+             transform: scale(1.05);
+        }
+
+        .analogy-box {
+            width: 100%;
+            padding: 1.5rem;
+            border: 2px solid var(--cyber-purple);
+            border-radius: 0.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .analogy-box.drag-over {
+            border-color: var(--cyber-green);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 255, 128, 0.5);
+        }
+        .analogy-box .drop-zone {
+            margin-top: 1rem;
+            min-height: 6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Traffic Flow Animation --- */
+        .traffic-animation {
+            position: relative;
+            width: 100%;
+            height: 12rem;
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            border: 1px solid rgba(0, 192, 255, 0.2);
+        }
+        .traffic-node { text-align: center; z-index: 10; }
+        .traffic-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: rgba(0, 192, 255, 0.3);
+        }
+        .data-packet {
+            position: absolute;
+            top: 50%;
+            margin-top: -0.5rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            z-index: 20;
+            box-shadow: 0 0 10px var(--cyber-green);
+            background-color: var(--cyber-green);
+            animation-duration: 3s;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        .data-packet.encrypted {
+            background-color: var(--cyber-purple);
+            box-shadow: 0 0 10px var(--cyber-purple);
+            animation-delay: 1.8s;
+            animation-duration: 1.2s;
+        }
+        #vpn-simulation .data-packet { animation-name: vpn-flow-1; }
+        #vpn-simulation .data-packet.encrypted { animation-name: vpn-flow-2; }
+        #proxy-simulation .data-packet { animation-name: proxy-flow; }
+
+        @keyframes vpn-flow-1 {
+            from { left: 10%; } to { left: 45%; }
+        }
+        @keyframes vpn-flow-2 {
+            from { left: 55%; } to { left: 85%; }
+        }
+        @keyframes proxy-flow {
+            from { left: 10%; } to { left: 85%; }
+        }
+        
+        .vpn-server-node {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            text-align: center;
+        }
+        
+        /* Quiz Styles */
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 0.375rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .quiz-option:hover { border-color: var(--cyber-blue); }
+
+        /* Blockchain styles */
+        .blockchain {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--cyber-blue) var(--bg-black);
+        }
+        .blockchain::-webkit-scrollbar { height: 8px; }
+        .blockchain::-webkit-scrollbar-track { background: var(--bg-black); }
+        .blockchain::-webkit-scrollbar-thumb { background-color: var(--cyber-blue); border-radius: 4px; }
+
+        .block {
+            flex-shrink: 0;
+            width: 12rem;
+            height: 12rem;
+            background-color: rgba(0,0,0,0.5);
+            border: 1px solid var(--cyber-green);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            word-break: break-all;
+            opacity: 0;
+            transform: scale(0.5);
+            animation: pop-in 0.5s forwards;
+        }
+        @keyframes pop-in {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- Utility & ID-specific styles from inline --- */
+        #header-title { font-size: 1.25rem; font-weight: 700; color: var(--cyber-green); }
+        #header-module-title { font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--cyber-gray); }
+        #xp-counter { color: var(--cyber-blue); }
+        #intro h1 { font-size: 2.5rem; font-weight: 700; color: var(--cyber-green); }
+        @media (min-width: 768px) { #intro h1 { font-size: 4rem; } }
+        #mission-text { margin-top: 1rem; font-size: 1.25rem; color: var(--cyber-gray); min-height: 3rem; }
+        #start-btn { margin-top: 3rem; font-size: 1.125rem; }
+        .dnd-items .concept-item div { font-size: 2.5rem; }
+        .dnd-items .concept-item span { margin-top: 0.5rem; font-weight: 600; color: var(--cyber-gray); }
+        .analogy-box h3 { font-size: 1.5rem; font-weight: 700; color: var(--cyber-green); }
+        .analogy-box p { color: var(--cyber-gray); margin-top: 0.5rem; min-height: 4rem; }
+        .analogy-box .drop-zone span { color: rgba(156, 163, 175, 0.5); }
+    </style>
+</head>
+<body>
+
+    <div class="background-grid"></div>
+    <div class="background-flicker"></div>
+
+    <header>
+        <div class="header-container">
+            <div id="header-title" class="glitch-text" data-text="Dojo Digital">Dojo Digital</div>
+
+            <div class="progress-container">
+                <span id="header-module-title" class="font-mono"></span>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar" class="progress-bar-fg"></div>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <span id="xp-counter" class="font-mono">XP: 0</span>
+                <div id="badge-indicators" class="badge-indicators"></div>
+            </div>
+
+            <button class="mobile-nav-toggle" id="mobile-nav-toggle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+        </div>
+        <nav class="mobile-nav" id="mobile-nav"></nav>
+    </header>
+
+    <main>
+        <!-- Módulo 0: Salão Introdutório -->
+        <div id="intro" class="module active">
+            <div class="intro-content">
+                <h1 class="glitch-text" data-text="BEM-VINDO, OPERATIVO.">BEM-VINDO, OPERATIVO.</h1>
+                <p id="mission-text" class="font-mono"></p>
+                <button id="start-btn" class="btn">INICIAR TREINAMENTO</button>
+            </div>
+        </div>
+
+        <!-- Módulo 1: Privacidade vs. Anonimato -->
+        <div id="privacy-anonymity" class="module">
+             <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title glitch-text" data-text="Parte I: Privacidade vs. Anonimato">Parte I: Privacidade vs. Anonimato</h3>
+                    <p class="card-description">Arraste as analogias do mundo real para seus correspondentes digitais.</p>
+                </div>
+                <div class="card-content">
+                    <div class="dnd-container">
+                        <div class="dnd-items">
+                            <div class="concept-item" draggable="true" data-item="Cortinas">
+                                <div>🚪</div>
+                                <span>Cortinas</span>
+                            </div>
+                            <div class="concept-item" draggable="true" data-item="Máscara">
+                                <div>🎭</div>
+                                <span>Máscara</span>
+                            </div>
+                        </div>
+                        <div class="dnd-zones">
+                             <div class="analogy-box" data-target="Cortinas">
+                                <h3>Privacidade</h3>
+                                <p>Controlar quem vê suas ações.</p>
+                                <div class="drop-zone"><span>Solte o conceito aqui</span></div>
+                            </div>
+                             <div class="analogy-box" data-target="Máscara">
+                                <h3>Anonimato</h3>
+                                <p>Ocultar sua identidade ao realizar ações.</p>
+                                <div class="drop-zone"><span>Solte o conceito aqui</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="privacy-anonymity-result" class="font-mono" style="text-align: center; margin-top: 2rem; display:none;">
+                        <p style="font-size: 1.25rem; color: var(--cyber-green); font-weight: 700; margin-bottom: 1rem;">DECODIFICAÇÃO DO SISTEMA COMPLETA: Você entendeu os conceitos!</p>
+                        <button class="btn next-btn">Continuar para o Laboratório</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Módulo 2: Proxies & VPNs -->
+        <div id="tools" class="module">
+             <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title glitch-text" data-text="Parte II: Laboratório de Ferramentas">Parte II: Laboratório de Ferramentas</h3>
+                    <p class="card-description">Simule o fluxo de tráfego e teste seu conhecimento.</p>
+                </div>
+                <div class="card-content">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-bottom: 1.5rem;">
+                        <button class="btn sim-btn active" data-sim="vpn">Simulação de VPN</button>
+                        <button class="btn sim-btn" data-sim="proxy">Simulação de Proxy</button>
+                    </div>
+
+                    <div id="vpn-simulation">
+                        <h3 style="font-size: 1.25rem; font-weight: 600; text-align: center; color: var(--cyber-blue); margin-bottom: 0.5rem;">VPN</h3>
+                        <p style="text-align: center; color: var(--cyber-gray); margin-bottom: 1rem; min-height: 2.5rem;">Uma VPN cria um túnel seguro e criptografado para seus dados.</p>
+                        <div class="traffic-animation">
+                            <div class="traffic-node font-mono">VOCÊ</div>
+                            <div class="traffic-line"></div>
+                            <div class="data-packet"></div>
+                            <div class="data-packet encrypted"></div>
+                            <div class="vpn-server-node font-mono">
+                                <div>Servidor VPN</div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: auto; color: var(--cyber-purple);"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            </div>
+                            <div class="traffic-node font-mono">WEB</div>
+                        </div>
+                    </div>
+                    
+                    <div id="proxy-simulation" style="display: none;">
+                        <h3 style="font-size: 1.25rem; font-weight: 600; text-align: center; color: var(--cyber-blue); margin-bottom: 0.5rem;">Proxy</h3>
+                        <p style="text-align: center; color: var(--cyber-gray); margin-bottom: 1rem; min-height: 2.5rem;">Um Proxy atua como intermediário, mas não necessariamente criptografa seus dados.</p>
+                        <div class="traffic-animation">
+                            <div class="traffic-node font-mono">VOCÊ</div>
+                            <div class="traffic-line"></div>
+                            <div class="data-packet"></div>
+                            <div class="traffic-node font-mono">WEB</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(0, 192, 255, 0.2);">
+                        <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--cyber-green); margin-bottom: 1rem;">Teste de Conhecimento:</h3>
+                        <p style="color: var(--cyber-gray); margin-bottom: 1rem;">Você está em uma cafeteria com Wi-Fi público e precisa acessar sua conta bancária. Qual ferramenta oferece a melhor segurança?</p>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label class="quiz-option"><input type="radio" name="tool-quiz" value="Proxy"><span>Servidor Proxy</span></label>
+                            <label class="quiz-option"><input type="radio" name="tool-quiz" value="VPN"><span>VPN</span></label>
+                        </div>
+                        <button id="tools-quiz-submit" class="btn" style="margin-top: 1rem;" disabled>VERIFICAR RESPOSTA</button>
+                    </div>
+                    <div id="tools-quiz-result" style="margin-top: 1rem; text-align:center; display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Módulo 3: Vigilância -->
+        <div id="surveillance" class="module">
+             <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title glitch-text" data-text="Parte III: Mergulho em Vigilância">Parte III: Mergulho em Vigilância</h3>
+                    <p class="card-description">Desbloqueie arquivos confidenciais de vazamentos do mundo real.</p>
+                </div>
+                <div id="surveillance-files" class="card-content" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Files will be injected by JS -->
+                </div>
+                <div id="surveillance-result" class="card-content" style="text-align: center; display:none;">
+                    <p style="font-size: 1.25rem; color: var(--cyber-green); font-weight: 700; margin-bottom: 1rem;">Todos os arquivos descriptografados. A conscientização é sua primeira linha de defesa.</p>
+                    <button class="btn next-btn">Analisar Limites do Anonimato</button>
+                </div>
+             </div>
+        </div>
+
+        <!-- Módulo 4: Limites do Anonimato -->
+        <div id="limits" class="module">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title glitch-text" data-text="Parte IV: Os Limites do Anonimato">Parte IV: Os Limites do Anonimato</h3>
+                    <p class="card-description">Seu navegador conta uma história. Veja o quão única é sua "impressão digital" digital.</p>
+                </div>
+                <div class="card-content">
+                    <div style="text-align: center;">
+                        <button id="scan-browser-btn" class="btn">ESCANEAR MEU NAVEGADOR</button>
+                    </div>
+                    <div id="limits-result" style="margin-top: 1.5rem; display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Módulo 5: Criptomoedas -->
+        <div id="crypto" class="module">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title glitch-text" data-text="Parte V: Criptomoedas & Drex">Parte V: Criptomoedas & Drex</h3>
+                    <p class="card-description">Interaja com uma blockchain simplificada e aprenda os fundamentos.</p>
+                </div>
+                <div class="card-content">
+                    <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;">
+                        <button id="mine-block-btn" class="btn">MINERAR NOVO BLOCO</button>
+                    </div>
+                    <div class="blockchain" id="blockchain">
+                        <!-- Blocks will be injected here -->
+                    </div>
+                    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(0, 192, 255, 0.2);">
+                        <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--cyber-green); margin-bottom: 1rem;">Teste de Conhecimento:</h3>
+                        <p style="color: var(--cyber-gray); margin-bottom: 0.5rem;">Qual é a principal diferença entre uma moeda tradicional e uma criptomoeda descentralizada como o Bitcoin?</p>
+                        <p style="color: var(--cyber-gray); font-size: 0.875rem; margin-bottom: 1rem;">O Drex é uma Moeda Digital de Banco Central (CBDC) proposta para o Brasil. Seria centralizada, ao contrário do Bitcoin.</p>
+                        <button id="crypto-quiz-btn" class="btn">Descentralização (Sem autoridade central)</button>
+                        <div id="crypto-result" style="text-align: center; margin-top: 1.5rem; display:none;">
+                            <p style="font-size: 1.25rem; color: var(--cyber-green); font-weight: 700; margin-bottom: 1rem;">EXCELENTE! Você entendeu o princípio fundamental da descentralização.</p>
+                            <button class="btn next-btn">CONCLUIR TREINAMENTO</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Módulo 6: Certificado -->
+        <div id="certificate" class="module">
+             <div class="card" style="text-align: center; border: 2px solid var(--cyber-green); box-shadow: 0 0 30px rgba(0, 255, 128, 0.6);">
+                <div class="card-header">
+                     <h3 class="card-title glitch-text" data-text="Certificado de Sobrevivência Digital">Certificado de Sobrevivência Digital</h3>
+                </div>
+                <div class="card-content">
+                    <p style="font-size: 1.125rem; color: var(--cyber-gray);">Certificamos que</p>
+                    <p id="cert-user-name" style="font-size: 2.25rem; font-weight: 700; color: var(--text-white); margin: 1rem 0;"></p>
+                    <p style="font-size: 1.125rem; color: var(--cyber-gray);">completou com sucesso o programa de treinamento Navegando no Mundo Digital.</p>
+                    <div style="margin: 2rem 0;">
+                        <h4 style="font-size: 1.25rem; color: var(--cyber-blue); font-weight: 600; margin-bottom: 1rem;">Emblemas Ganhos</h4>
+                        <div id="cert-badges" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;"></div>
+                    </div>
+                    <button id="restart-btn" class="btn">REINICIAR TREINAMENTO</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="font-mono">
+        <p>STATUS: ONLINE | CONEXÃO: SEGURA</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE & CONSTANTS ---
+            const state = {
+                activeModule: 'intro',
+                userName: 'Operativo Digital',
+                progress: 0,
+                xp: 0,
+                badges: [],
+                isNavOpen: false,
+            };
+
+            const MODULES = [
+                { id: 'intro', title: 'Salão Introdutório' },
+                { id: 'privacy-anonymity', title: 'Privacidade vs. Anonimato' },
+                { id: 'tools', title: 'Proxies & VPNs' },
+                { id: 'surveillance', title: 'Mergulho em Vigilância' },
+                { id: 'limits', title: 'Os Limites do Anonimato' },
+                { id: 'crypto', title: 'Criptomoedas & Drex' },
+                { id: 'certificate', title: 'Certificado' },
+            ];
+
+            const BADGES = {
+                'privacy-anonymity': { name: 'Padawan da Privacidade', description: 'Completou o módulo Privacidade vs. Anonimato.' },
+                'tools': { name: 'Virtuoso de VPN', description: 'Dominou a simulação do Laboratório de Ferramentas.' },
+                'surveillance': { name: 'Agente Confidencial', description: 'Desbloqueou todos os arquivos de vigilância.' },
+                'limits': { name: 'Fantasma da Impressão Digital', description: 'Entendeu os limites do anonimato digital.' },
+                'crypto': { name: 'Explorador Cripto', description: 'Minerou seu primeiro bloco conceitual.' },
+            };
+
+            // --- DOM ELEMENTS ---
+            const main = document.querySelector('main');
+            const modules = document.querySelectorAll('.module');
+            const progressBar = document.getElementById('progress-bar');
+            const xpCounter = document.getElementById('xp-counter');
+            const badgeIndicatorsContainer = document.getElementById('badge-indicators');
+            const headerModuleTitle = document.getElementById('header-module-title');
+            const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+            const mobileNav = document.getElementById('mobile-nav');
+            const startBtn = document.getElementById('start-btn');
+            const missionTextEl = document.getElementById('mission-text');
+            const dndItems = document.querySelectorAll('.concept-item');
+            const analogyBoxes = document.querySelectorAll('.analogy-box');
+            const privacyAnonymityResult = document.getElementById('privacy-anonymity-result');
+            const simBtns = document.querySelectorAll('.sim-btn');
+            const vpnSimulation = document.getElementById('vpn-simulation');
+            const proxySimulation = document.getElementById('proxy-simulation');
+            const toolQuizRadios = document.querySelectorAll('input[name="tool-quiz"]');
+            const toolQuizSubmitBtn = document.getElementById('tools-quiz-submit');
+            const toolQuizResult = document.getElementById('tools-quiz-result');
+            const surveillanceFilesContainer = document.getElementById('surveillance-files');
+            const surveillanceResult = document.getElementById('surveillance-result');
+            const scanBrowserBtn = document.getElementById('scan-browser-btn');
+            const limitsResult = document.getElementById('limits-result');
+            const mineBlockBtn = document.getElementById('mine-block-btn');
+            const cryptoQuizBtn = document.getElementById('crypto-quiz-btn');
+
+            // --- RENDER & UI FUNCTIONS ---
+            
+            function updateHeader() {
+                progressBar.style.width = `${state.progress}%`;
+                xpCounter.innerText = `XP: ${state.xp}`;
+                const activeModuleData = MODULES.find(m => m.id === state.activeModule);
+                headerModuleTitle.innerText = activeModuleData ? activeModuleData.title : '';
+
+                // Badges
+                badgeIndicatorsContainer.innerHTML = Object.keys(BADGES).map(key => {
+                    const hasBadge = state.badges.some(b => b.name === BADGES[key].name);
+                    return `<div class="badge-indicator ${hasBadge ? 'earned' : ''}" title="${BADGES[key].name}"></div>`;
+                }).join('');
+            }
+            
+            function renderModule() {
+                modules.forEach(module => {
+                    if (module.id === state.activeModule) {
+                        // Use a timeout to allow the display property to apply before adding transition classes
+                        setTimeout(() => module.classList.add('active'), 10);
+                    } else {
+                        module.classList.remove('active');
+                    }
+                });
+                updateHeader();
+                
+                // Specific init for certificate module
+                if(state.activeModule === 'certificate') {
+                    initCertificate();
+                }
+            }
+
+            function handleNavigate(moduleId) {
+                const moduleExists = MODULES.some(m => m.id === moduleId);
+                // In a real scenario, you might want to check if the module is unlocked
+                if (moduleExists) {
+                    state.activeModule = moduleId;
+                    renderModule();
+                    updateMobileNavActiveState();
+                    if(state.isNavOpen) toggleNav();
+                }
+            }
+            
+            function handleComplete(moduleId) {
+                const currentModuleIndex = MODULES.findIndex(m => m.id === moduleId);
+                
+                // Add badge if applicable and not already earned
+                if (BADGES[moduleId] && !state.badges.some(b => b.name === BADGES[moduleId].name)) {
+                    state.badges.push(BADGES[moduleId]);
+                }
+                
+                // Update XP
+                state.xp += 100;
+                
+                // Update progress
+                const completedModules = currentModuleIndex + 1;
+                const totalProgressModules = MODULES.length - 2; // Exclude intro and cert
+                state.progress = Math.round((completedModules / totalProgressModules) * 100);
+                if (state.progress > 100) state.progress = 100;
+
+                // Navigate to next module
+                if (currentModuleIndex < MODULES.length - 1) {
+                    const nextModuleId = MODULES[currentModuleIndex + 1].id;
+                    handleNavigate(nextModuleId);
+                }
+            }
+
+            function handleRestart() {
+                state.activeModule = 'intro';
+                state.progress = 0;
+                state.xp = 0;
+                state.badges = [];
+                // Reset module-specific states
+                resetPrivacyAnonymity();
+                resetTools();
+                resetSurveillance();
+                resetLimits();
+                resetCrypto();
+                renderModule();
+            }
+            
+            function toggleNav() {
+                state.isNavOpen = !state.isNavOpen;
+                mobileNav.classList.toggle('open');
+                mobileNavToggle.innerHTML = state.isNavOpen
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>`;
+            }
+
+            function initMobileNav() {
+                mobileNav.innerHTML = '';
+                MODULES.forEach(module => {
+                    const btn = document.createElement('button');
+                    btn.textContent = module.title;
+                    btn.onclick = () => handleNavigate(module.id);
+                    if (module.id === state.activeModule) btn.classList.add('active');
+                    mobileNav.appendChild(btn);
+                });
+            }
+
+            function updateMobileNavActiveState() {
+                const buttons = mobileNav.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.moduleId === state.activeModule);
+                });
+            }
+
+            // --- MODULE-SPECIFIC LOGIC ---
+
+            // --- Intro ---
+            function initIntro() {                
+                const missionText = "No mundo digital, privacidade é sobrevivência. Aprenda, teste e domine.";
+                let i = 0;
+                missionTextEl.innerHTML = '';
+                
+                function type() {
+                    if (i < missionText.length) {
+                        missionTextEl.innerHTML += missionText.charAt(i);
+                        i++;
+                        setTimeout(type, 50);
+                    } else {
+                        missionTextEl.innerHTML += '<span class="typing-cursor">_</span>';
+                    }
+                }
+                type();
+
+                startBtn.onclick = () => handleNavigate('privacy-anonymity');
+            }
+
+            // --- Privacy vs Anonymity ---
+            let droppedItems = { Cortinas: null, Máscara: null };
+            function initPrivacyAnonymity() {
+                dndItems.forEach(item => {
+                    item.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.setData('text/plain', item.dataset.item);
+                        e.target.classList.add('dragging');
+                    });
+                    item.addEventListener('dragend', (e) => e.target.classList.remove('dragging'));
+                });
+
+                analogyBoxes.forEach(box => {
+                    box.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        box.classList.add('drag-over');
+                    });
+                    box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+                    box.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        box.classList.remove('drag-over');
+                        
+                        const itemName = e.dataTransfer.getData('text/plain');
+                        const targetName = box.dataset.target;
+                        const dropZone = box.querySelector('.drop-zone');
+                        const draggedItem = document.querySelector(`[data-item="${itemName}"]`);
+                        
+                        // Move the item visually
+                        dropZone.innerHTML = `<div style="font-size: 1.5rem; font-weight: 700; color: var(--cyber-green);">${itemName}</div>`;
+                        if(draggedItem) draggedItem.style.display = 'none'; // Hide original
+                        
+                        // Update state
+                        droppedItems[targetName] = itemName;
+                        
+                        // Check for completion
+                        if (droppedItems.Cortinas === 'Cortinas' && droppedItems.Máscara === 'Máscara') {
+                            privacyAnonymityResult.style.display = 'block';
+                        }
+                    });
+                });
+
+                privacyAnonymityResult.querySelector('.next-btn').onclick = () => handleComplete('privacy-anonymity');
+            }
+            function resetPrivacyAnonymity() {
+                document.querySelectorAll('.analogy-box .drop-zone').forEach(dz => {
+                    dz.innerHTML = `<span>Solte o conceito aqui</span>`;
+                });
+                dndItems.forEach(item => item.style.display = 'flex');
+                privacyAnonymityResult.style.display = 'none';
+                droppedItems = { Cortinas: null, Máscara: null };
+            }
+
+            // --- Tools Lab ---
+            function initTools() {                
+                simBtns.forEach(btn => {
+                    btn.onclick = () => {
+                        simBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const simType = btn.dataset.sim;
+                        vpnSimulation.style.display = simType === 'vpn' ? 'block' : 'none';
+                        proxySimulation.style.display = simType === 'proxy' ? 'block' : 'none';
+                    };
+                });
+                toolQuizRadios.forEach(radio => radio.onchange = () => toolQuizSubmitBtn.disabled = false);
+
+                toolQuizSubmitBtn.onclick = () => {
+                    const answer = document.querySelector('input[name="tool-quiz"]:checked').value;
+                    toolQuizResult.style.display = 'block';
+                    if (answer === 'VPN') {
+                        toolQuizResult.innerHTML = `
+                            <p style="font-size: 1.25rem; color: var(--cyber-green); font-weight: 700;">CORRETO! VPNs criptografam sua conexão, o que é crucial em Wi-Fi público.</p>
+                            <button class="btn next-btn" style="margin-top: 1rem;">Prosseguir para Vigilância</button>
+                        `;
+                        toolQuizResult.querySelector('.next-btn').onclick = () => handleComplete('tools');
+                    } else {
+                        toolQuizResult.innerHTML = `<p style="font-size: 1.25rem; color: #f87171; font-weight: 700;">INCORRETO. Um proxy não oferece a criptografia necessária para tarefas sensíveis. Tente novamente.</p>`;
+                    }
+                };
+            }
+             function resetTools() {
+                toolQuizSubmitBtn.disabled = true;
+                document.querySelectorAll('input[name="tool-quiz"]').forEach(r => r.checked = false);
+                toolQuizResult.style.display = 'none';
+                toolQuizResult.innerHTML = '';
+            }
+
+            // --- Surveillance ---
+            const surveillanceFiles = [
+                { title: 'Arquivo #78B: PRISM', content: 'Um programa de vigilância clandestino sob o qual a NSA coleta comunicações da internet de pelo menos nove grandes empresas de internet dos EUA. Revelado por Edward Snowden.' },
+                { title: 'Arquivo #45F: XKeyscore', content: 'Um sistema que permite aos analistas pesquisar sem autorização prévia através de vastos bancos de dados contendo e-mails, chats online e históricos de navegação de milhões.'},
+                { title: 'Arquivo #91C: MUSCULAR', content: 'Um programa conjunto do GCHQ e da NSA que invadiu secretamente os principais links de comunicação que conectam os data centers do Yahoo e do Google.'},
+            ];
+            let unlockedFiles = 0;
+            function renderSurveillanceFiles() {
+                surveillanceFilesContainer.innerHTML = '';
+                surveillanceFiles.forEach((file, index) => {
+                    let fileHtml;
+                    if (index <= unlockedFiles) {
+                         fileHtml = `
+                            <div style="padding: 1rem; background-color: rgba(0,0,0,0.5); border: 1px solid rgba(128,0,255,0.5); border-radius: 0.5rem;">
+                                <h4 style="font-size: 1.125rem; font-weight: 700; color: var(--cyber-purple);">${file.title}</h4>
+                                <p style="color: var(--cyber-gray); margin-top: 0.5rem;">${file.content}</p>
+                            </div>
+                         `;
+                    } else {
+                        fileHtml = `
+                            <div style="padding: 1rem; text-align:center; background-color: rgba(31,41,55,0.5); border: 1px dashed rgba(156,163,175,0.5); border-radius: 0.5rem;">
+                                <p style="color: var(--cyber-gray);">BLOQUEADO // Complete o desafio anterior</p>
+                            </div>
+                        `;
+                    }
+                    surveillanceFilesContainer.innerHTML += fileHtml;
+                });
+
+                if (unlockedFiles < surveillanceFiles.length -1) {
+                    surveillanceFilesContainer.innerHTML += `
+                        <div style="text-align: center; margin-top: 1rem;">
+                            <button id="decrypt-btn" class="btn">DESCRIPTOGRAFAR ARQUIVO #${unlockedFiles + 1}</button>
+                        </div>
+                    `;
+                    document.getElementById('decrypt-btn').onclick = () => {
+                        unlockedFiles++;
+                        renderSurveillanceFiles();
+                    };
+                } else {
+                    surveillanceResult.style.display = 'block';
+                }
+            }
+            function initSurveillance() {
+                renderSurveillanceFiles();
+                surveillanceResult.querySelector('.next-btn').onclick = () => handleComplete('surveillance');
+            }
+             function resetSurveillance() {
+                unlockedFiles = 0;
+                surveillanceResult.style.display = 'none';
+                renderSurveillanceFiles();
+            }
+
+            // --- Anonymity Limits ---
+            function initLimits() {
+                scanBrowserBtn.onclick = () => {
+                    scanBrowserBtn.disabled = true;
+                    scanBrowserBtn.textContent = 'ESCANEANDO...';
+                    limitsResult.style.display = 'block';
+                    limitsResult.innerHTML = `<p style="text-align: center; color: var(--cyber-gray);" class="font-mono">Analisando pontos de dados...</p>`;
+                    setTimeout(() => {
+                        const data = {
+                            'User Agent': navigator.userAgent,
+                            'Resolução da Tela': `${window.screen.width}x${window.screen.height}`,
+                            'Profundidade de Cor': `${window.screen.colorDepth}-bit`,
+                            'Fuso Horário': Intl.DateTimeFormat().resolvedOptions().timeZone,
+                            'Idiomas': navigator.languages.join(', '),
+                            'Plataforma': navigator.platform,
+                        };
+                        
+                        let listItems = '';
+                        for (const [key, value] of Object.entries(data)) {
+                            listItems += `<li><span style="color: var(--cyber-blue);">${key}: </span><span style="color: var(--cyber-gray);">${value}</span></li>`;
+                        }
+
+                        limitsResult.innerHTML = `
+                             <h4 style="font-size: 1.125rem; color: var(--cyber-green); margin-bottom: 0.5rem;">Análise de Impressão Digital Completa:</h4>
+                            <div class="font-mono" style="font-size: 0.875rem; padding: 1rem; background-color: rgba(0,0,0,0.4); border-radius: 0.5rem; border: 1px solid rgba(0,192,255,0.2);">
+                                <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;">${listItems}</ul>
+                            </div>
+                            <p style="margin-top: 1rem; color: var(--cyber-gray);">Mesmo sem seu nome ou IP, esta combinação de dados o torna altamente único online. O verdadeiro anonimato é um esforço constante.</p>
+                            <div style="text-align: center; margin-top: 1.5rem;">
+                                <button class="btn next-btn">Prosseguir para Criptomoedas</button>
+                            </div>
+                        `;
+                        limitsResult.querySelector('.next-btn').onclick = () => handleComplete('limits');
+                        scanBrowserBtn.disabled = false;
+                        scanBrowserBtn.textContent = 'ESCANEAR MEU NAVEGADOR';
+                    }, 2000);
+                };
+            }
+            function resetLimits() {
+                limitsResult.style.display = 'none';
+                scanBrowserBtn.disabled = false;
+                scanBrowserBtn.textContent = 'ESCANEAR MEU NAVEGADOR';
+            }
+
+            // --- Crypto ---
+            let blockchain = [{ id: 0, data: 'Bloco Gênese', hash: '0000a1b2c3' }];
+            function renderBlockchain() {
+                const container = document.getElementById('blockchain');
+                container.innerHTML = '';
+                blockchain.forEach(block => {
+                    container.innerHTML += `
+                        <div class="block">
+                            <div>
+                                <p style="color: var(--cyber-green);">Bloco #${block.id}</p>
+                                <p style="color: var(--cyber-gray); margin-top: 0.5rem;">Dados: ${block.data}</p>
+                            </div>
+                            <p style="color: var(--cyber-blue);">Hash: ${block.hash}</p>
+                        </div>
+                    `;
+                });
+                container.scrollLeft = container.scrollWidth;
+            }
+            function initCrypto() {
+                renderBlockchain();
+                mineBlockBtn.onclick = () => {
+                    mineBlockBtn.disabled = true;
+                    mineBlockBtn.textContent = 'MINERANDO BLOCO...';
+                    setTimeout(() => {
+                        const newId = blockchain.length;
+                        const newData = `Transação #${Math.floor(Math.random() * 1000)}`;
+                        const newHash = '0000' + Math.random().toString(16).substr(2, 8);
+                        blockchain.push({ id: newId, data: newData, hash: newHash });
+                        renderBlockchain();
+                        mineBlockBtn.disabled = false;
+                        mineBlockBtn.textContent = 'MINERAR NOVO BLOCO';
+                    }, 1500);
+                };
+                cryptoQuizBtn.onclick = () => {
+                    document.getElementById('crypto-result').style.display = 'block';
+                };
+                document.querySelector('#crypto-result .next-btn').onclick = () => handleComplete('crypto');
+            }
+            function resetCrypto() {
+                blockchain = [{ id: 0, data: 'Bloco Gênese', hash: '0000a1b2c3' }];
+                document.getElementById('crypto-result').style.display = 'none';
+                renderBlockchain();
+            }
+
+            // --- Certificate ---
+            function initCertificate() {
+                document.getElementById('cert-user-name').textContent = state.userName;
+                const badgesContainer = document.getElementById('cert-badges');
+                badgesContainer.innerHTML = state.badges.map(badge => `
+                    <div style="padding: 0.75rem; background-color: rgba(0,0,0,0.5); border: 1px solid rgba(0,192,255,0.3); border-radius: 0.5rem;" title="${badge.description}">
+                        <span style="font-weight: 700; color: var(--cyber-green);">${badge.name}</span>
+                    </div>
+                `).join('');
+                document.getElementById('restart-btn').onclick = handleRestart;
+            }
+
+            // --- INITIALIZATION ---
+            function initialize() {
+                initIntro();
+                initPrivacyAnonymity();
+                initTools();
+                initSurveillance();
+                initLimits();
+                initCrypto();
+                mobileNavToggle.addEventListener('click', toggleNav);
+                initMobileNav();
+                renderModule(); // Initial render
+            }
+
+            initialize();
+        });
+    </script>
+</body>
+</html>
